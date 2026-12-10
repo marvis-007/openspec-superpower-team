@@ -85,7 +85,7 @@ cd openspec-superpower-team
 **Claude Code / Cursor / Google Antigravity（反重力）**：
 
 ```text
-/team-build-codemap --mode local        # Phase 0：项目建认知（纯本地零上传，对业务源码只读）注意：无论 0-1 新项目还是 1-n 老项目，首次接入都建议执行一次。
+/team-build-codemap --mode local        # Phase 0：项目建认知（纯本地零上传，对业务源码只读）**注意**：无论 0-1 新项目还是 1-n 老项目，首次接入都建议执行一次。
 /team-explore 梳理退款状态机改造方案     # Phase 1：澄清需求、对比方案（只读不改代码）
 /team-propose refund-state-machine      # Phase 2：生成 OpenSpec 提案、设计与任务单
 /team-plan refund-state-machine         # Phase 3：审计任务粒度、依赖与验证方法
