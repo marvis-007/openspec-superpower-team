@@ -9,6 +9,17 @@
 
 ---
 
+## 4 平台支持一览
+
+| 平台 | 仓库工作区目录 / 入口 | 命令调用方式 | 全局安装目录 |
+|------|----------------------|--------------|--------------|
+| **Claude Code** | [`.claude/`](.claude/)（`commands/`、`skills/`、`rules/`） | `/team-build-codemap`、`/team-fix`、`/team-explore` ... | `~/.claude/commands/`、`~/.claude/skills/` |
+| **Cursor** | [`.cursor/`](.cursor/)（`commands/`、`skills/`、`rules/`） | `/team-build-codemap`、`/team-fix`、`/team-explore` ... | 推荐项目级 `.cursor/` |
+| **OpenAI Codex** | [`.codex/`](.codex/) + [`AGENTS.md`](AGENTS.md) + [`.agents/skills/`](.agents/skills/) | `$team-build-codemap`、`$team-fix`、`/skills`（旧版 `/prompts:team-*`） | `~/.codex/AGENTS.md`、`~/.agents/skills/`（旧版 `~/.codex/prompts/`） |
+| **Google Antigravity（反重力）** | [`.agents/`](.agents/)（`skills/`、`rules/`） + [`GEMINI.md`](GEMINI.md) + [`AGENTS.md`](AGENTS.md) | `/team-build-codemap`、`/team-fix`、`/team-explore` ... | `~/.gemini/config/skills/`、`~/.gemini/config/rules/` |
+
+---
+
 ## 9 阶段交付闭环（Phase 0 ~ Phase 8）
 
 | 阶段 | 命令 | 对应护栏 | 核心产出与边界 |
