@@ -1,0 +1,32 @@
+---
+description: openspec-superpower-team 9 阶段团队 AI 交付规则（含 Phase 0 代码地图与项目既有规范优先护栏）。
+alwaysApply: true
+---
+
+# Team Delivery Workflow Rules（Cursor 交付规则）
+
+## 1. 9 阶段工作流（Phase 0 ~ Phase 8）
+
+接手陌生或存量复杂项目时，先建认知再改动；对非琐碎改动优先调用团队命令：
+
+- `/team-build-codemap`（Phase 0）：建认知与代码地图（`CODEMAP.md` + `docs/code-map/`），业务源码严格只读
+- `/team-explore`（Phase 1）：需求澄清与方案权衡，只读不改代码
+- `/team-propose`（Phase 2）：配合 `guard-spec` 输出 `openspec/changes/<id>/` 提案并等待评审
+- `/team-plan`（Phase 3）：配合 `guard-plan` 审计任务粒度（<1h）与依赖关系
+- `/team-apply`（Phase 4）：配合 `guard-build` 单任务增量实现 + 测试守护 + 实证勾选
+- `/team-verify`（Phase 5）：配合 `guard-verify` 执行四级实证验收与 AC 映射
+- `/team-review`（Phase 6）：配合 `guard-review` 执行合并前五维评审
+- `/team-archive`（Phase 7）：验收就绪后归档变更并检查代码地图漂移
+- `/team-retro`（Phase 8）：配合 `guard-retro` 复盘并沉淀防错条款
+
+## 2. 项目既有开发规范优先
+
+- 本工作流负责研发过程护栏；当与目标仓库已有的项目规则、架构文档或 Linter/CI 配置冲突时，**编码风格、分层架构、命名、安全与业务红线一律以项目既有规范为准**。
+- `/team-verify` 与 `/team-review` 优先直接复用项目既有 lint / typecheck / test / check 命令。
+
+## 3. 不可跳过禁令
+
+- ❌ 禁止跳过 OpenSpec 直接实现非琐碎需求，或在存在未关闭 🔴 硬阻塞问题时编码
+- ❌ 禁止未经包源与合规确认运行 `zread` 等可能外传代码的第三方 CLI
+- ❌ 禁止仅凭代码地图盲改：修改业务代码前必须核实实时源码
+- ❌ 禁止无真实命令输出宣称完成，禁止静默归档未完成必需任务或隐藏跳过的检查

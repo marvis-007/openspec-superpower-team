@@ -1,0 +1,7 @@
+# OpenAI Codex CLI / App 项目级配置（openspec-superpower-team）
+# 将当前仓库标记为 trusted workspace 后，Codex 会自动读取本配置。
+# - 根目录 AGENTS.md 作为常驻工作流指令自动加载；
+# - .agents/skills/*/SKILL.md 由现代 Codex（v0.117+ / Codex App）原生发现，支持 $team-* 或 /skills 调用；
+# - 旧版 Codex CLI 可将 .codex/prompts/*.md 复制到 ~/.codex/prompts/ 使用 /prompts:team-*。
+
+project_doc_fallback_filenames = ["AGENTS.md", "GEMINI.md"]

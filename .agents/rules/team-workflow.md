@@ -1,0 +1,41 @@
+---
+trigger: always_on
+---
+
+# Team Delivery Workflow Rules（团队 AI 交付工作流规则）
+
+## 1. 适用范围与 9 阶段闭环（Phase 0 ~ Phase 8）
+
+接手陌生或复杂仓库时，先建认知再动手；对于所有非琐碎改动（新功能、行为变更、API/数据模型调整、安全相关变更或跨模块重构），按以下阶段顺序推进：
+
+- **Phase 0 `/team-build-codemap`**：建立/刷新项目 Wiki（`zread` 安全确认或纯本地零上传兜底）与代码地图（`CODEMAP.md` + `docs/code-map/<module>.md`），**对业务源码严格只读**。
+- **Phase 1 `/team-explore`**：澄清需求边界、先查代码地图再核实实时源码、输出方案权衡，不改代码。
+- **Phase 2 `/team-propose`**：加载 `guard-spec`，输出 `openspec/changes/<id>/`（`proposal.md`、`design.md`、`tasks.md`、`specs/`）并停止等待评审。
+- **Phase 3 `/team-plan`**：加载 `guard-plan`，审计原子任务粒度（<1h）、依赖顺序、验证命令与回滚点。
+- **Phase 4 `/team-apply`**：加载 `guard-build`，单任务增量实现 + 测试守护 + 实证勾选。
+- **Phase 5 `/team-verify`**：加载 `guard-verify`，执行四级实证验收并回溯全部验收标准。
+- **Phase 6 `/team-review`**：加载 `guard-review`，执行五维代码评审与分级阻断判定。
+- **Phase 7 `/team-archive`**：确认全部必需任务与证据齐备后归档变更、同步长期规格，并提示刷新受影响 `CODEMAP.md` 模块页。
+- **Phase 8 `/team-retro`**：加载 `guard-retro`，复盘协作并把失误案例沉淀为护栏规则。
+
+## 2. 项目既有开发规范优先（兼容原则）
+
+本工作流聚焦“**研发交付过程与质量护栏**”，与目标项目既有的工程规范正交叠加：
+- **红线优先**：当通用工作流模板与目标仓库已有的 `CLAUDE.md`、`AGENTS.md`、`GEMINI.md`、`CONTRIBUTING.md`、架构文档或 Linter/CI 配置冲突时，**编码风格、目录分层、命名、安全与业务约束一律以项目既有规范为准**。
+- **门禁复用**：`/team-verify` 与 `/team-review` 优先直接执行项目既有的 lint / typecheck / test / check 命令，不另造冲突标准。
+- **按需裁剪**：若项目已有自研需求/RFC 流程，可仅启用不重叠阶段（如 `/team-build-codemap` + `/team-verify` + `/team-review`）。
+
+## 3. 不可协商的硬禁令
+
+- ❌ 严禁跳过 OpenSpec 提案直接实现非琐碎需求；存在未关闭 🔴 硬阻塞问题时严禁进入编码。
+- ❌ 严禁在未确认包源与企业数据合规政策时安装或运行 `zread` 等可能外传代码摘要的第三方 CLI。
+- ❌ 严禁把 `CODEMAP.md` 当作免核实依据：修改任何业务代码前必须重新读取目标文件的实时源码。
+- ❌ 严禁脱离 `tasks.md` 范围做无关“顺手重构”。
+- ❌ 严禁在缺少真实命令输出或可复现手工步骤时宣称完成；用户催促“不用测了”时必须拒绝无证放行并给出最短安全验证路径。
+- ❌ 严禁在存在未完成必需任务时静默归档，或在验收报告中隐藏跳过的检查。
+
+## 4. 命令参数约定
+
+- `team-build-codemap`：可选 `--scope <module>`、`--mode local|zread|auto`、`--refresh`。
+- `team-explore` / `team-propose`：支持自由需求描述或 `<change-id>`。
+- `team-plan` / `team-apply` / `team-verify` / `team-review` / `team-archive` / `team-retro`：需要明确的 `<change-id>`；未提供时先列出现有变更询问用户，绝不猜测。

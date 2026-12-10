@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""
+openspec-superpower-team 仓库结构、平台规范、链接与卫生全量校验脚本。
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+try:
+    import yaml  # type: ignore
+except ImportError:
+    yaml = None
+
+try:
+    import tomllib
+except ImportError:
+    tomllib = None
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+COMMANDS = [
+    "team-build-codemap",
+    "team-explore",
+    "team-propose",
+    "team-plan",
+    "team-apply",
+    "team-verify",
+    "team-review",
+    "team-archive",
+    "team-retro",
+]
+
+GUARDS = [
+    "guard-spec",
+    "guard-plan",
+    "guard-build",
+    "guard-verify",
+    "guard-review",
+    "guard-retro",
+]
+
+STANDALONE_SKILLS = ["team-build-codemap", *GUARDS]
+
+
+class Checker:
+    def __init__(self) -> None:
+        self.passed = 0
+        self.failures: list[str] = []
+
+    def ok(self, label: str) -> None:
+        self.passed += 1
+
+    def fail(self, msg: str) -> None:
+        self.failures.append(msg)
+        print(f"[FAIL] {msg}")
+
+    def require_file(self, rel: str) -> bool:
+        path = REPO_ROOT / rel
+        if path.is_file():
+            self.ok(f"exists: {rel}")
+            return True
+        self.fail(f"Missing required file: {rel}")
+        return False
+
+
+def parse_frontmatter(text: str) -> tuple[bool, dict[str, object] | None, str | None]:
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return False, None, None
+
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return True, None, "Unclosed YAML frontmatter"
+
+    fm_body = "\n".join(lines[1:end_idx])
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(fm_body)
+        except Exception as exc:
+            return True, None, f"YAML syntax error: {exc}"
+        if not isinstance(data, dict):
+            return True, None, "YAML frontmatter must be a mapping"
+        return True, data, None
+
+    data: dict[str, object] = {}
+    for raw in lines[1:end_idx]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if ":" not in raw:
+            return True, None, f"Invalid YAML line: {raw!r}"
+        k, v = raw.split(":", 1)
+        k, v = k.strip(), v.strip()
+        if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+            v = v[1:-1]
+        elif v.lower() == "true":
+            data[k] = True
+            continue
+        elif v.lower() == "false":
+            data[k] = False
+            continue
+        data[k] = v
+    return True, data, None
+
+
+def strip_fenced_blocks(text: str) -> str:
+    out: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        s = line.lstrip()
+        m = re.match(r"^(`{3,}|~{3,})", s)
+        if m:
+            tok = m.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = tok[0]
+                fence_len = len(tok)
+                continue
+            if tok[0] == fence_char and len(tok) >= fence_len and s[len(tok):].strip() == "":
+                in_fence = False
+                continue
+        if not in_fence:
+            out.append(line)
+    return "\n".join(out)
+
+
+def check_structure(c: Checker) -> None:
+    # Root files & OpenSpec templates
+    for rel in [
+        "README.md",
+        "INSTALL.md",
+        "AGENTS.md",
+        "GEMINI.md",
+        "LICENSE",
+        ".gitignore",
+        "openspec/project.md",
+        "openspec/templates/proposal.md",
+        "openspec/templates/design.md",
+        "openspec/templates/tasks.md",
+        "openspec/templates/spec-delta.md",
+        "scripts/install.sh",
+        "scripts/install.ps1",
+        "tests/validate_repo.py",
+        "tests/test_installers.py",
+        "tests/run_tests.sh",
+    ]:
+        c.require_file(rel)
+
+    # Antigravity + Codex unified .agents/
+    c.require_file(".agents/rules/team-workflow.md")
+    for skill in COMMANDS + GUARDS:
+        c.require_file(f".agents/skills/{skill}/SKILL.md")
+    for ref in ["zread-gate.md", "codemap-index-template.md", "module-detail-template.md"]:
+        c.require_file(f".agents/skills/team-build-codemap/references/{ref}")
+
+    # OpenAI Codex .codex/
+    c.require_file(".codex/config.toml")
+    c.require_file(".codex/README.md")
+    for cmd in COMMANDS:
+        c.require_file(f".codex/prompts/{cmd}.md")
+
+    # Claude Code .claude/
+    c.require_file(".claude/rules/team-workflow.md")
+    for cmd in COMMANDS:
+        c.require_file(f".claude/commands/{cmd}.md")
+    for skill in STANDALONE_SKILLS:
+        c.require_file(f".claude/skills/{skill}/SKILL.md")
+
+    # Cursor .cursor/
+    c.require_file(".cursor/rules/team-workflow.mdc")
+    for cmd in COMMANDS:
+        c.require_file(f".cursor/commands/{cmd}.md")
+    for skill in STANDALONE_SKILLS:
+        c.require_file(f".cursor/skills/{skill}/SKILL.md")
+
+
+def check_specs_and_guardrails(c: Checker) -> None:
+    # 1. AGENTS.md & GEMINI.md must NOT contain YAML frontmatter (Antigravity rule)
+    for root_doc in ["AGENTS.md", "GEMINI.md"]:
+        p = REPO_ROOT / root_doc
+        if p.is_file():
+            has_fm, _, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
+            if has_fm:
+                c.fail(f"{root_doc} must not have YAML frontmatter")
+            else:
+                c.ok(f"{root_doc} no-frontmatter check OK")
+
+    # 2. .agents/rules/team-workflow.md size & trigger
+    ag_rule = REPO_ROOT / ".agents/rules/team-workflow.md"
+    if ag_rule.is_file():
+        raw = ag_rule.read_bytes()
+        if len(raw) > 24000:
+            c.fail(f".agents/rules/team-workflow.md exceeds 24000B cap ({len(raw)}B)")
+        else:
+            c.ok(".agents/rules/team-workflow.md size OK")
+        has_fm, data, err = parse_frontmatter(raw.decode("utf-8"))
+        if not has_fm or err or data is None or data.get("trigger") != "always_on":
+            c.fail(f".agents/rules/team-workflow.md must set trigger: always_on (err={err})")
+        else:
+            c.ok(".agents/rules/team-workflow.md trigger=always_on")
+
+    # 3. Cursor rule alwaysApply: true
+    cur_rule = REPO_ROOT / ".cursor/rules/team-workflow.mdc"
+    if cur_rule.is_file():
+        has_fm, data, err = parse_frontmatter(cur_rule.read_text(encoding="utf-8"))
+        if not has_fm or err or data is None or data.get("alwaysApply") is not True:
+            c.fail(f".cursor/rules/team-workflow.mdc must set alwaysApply: true (err={err})")
+        else:
+            c.ok(".cursor/rules/team-workflow.mdc alwaysApply=true")
+
+    # 4. Validate all SKILL.md across .agents, .claude, .cursor
+    slug_re = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    for skill_root in [".agents/skills", ".claude/skills", ".cursor/skills"]:
+        base = REPO_ROOT / skill_root
+        if not base.is_dir():
+            continue
+        for sdir in sorted(base.iterdir()):
+            if not sdir.is_dir():
+                continue
+            sfile = sdir / "SKILL.md"
+            rel = sfile.relative_to(REPO_ROOT).as_posix()
+            if not sfile.is_file():
+                c.fail(f"Missing SKILL.md in {sdir.relative_to(REPO_ROOT).as_posix()}")
+                continue
+            has_fm, data, err = parse_frontmatter(sfile.read_text(encoding="utf-8"))
+            if not has_fm or err or data is None:
+                c.fail(f"{rel} invalid frontmatter: {err or 'missing'}")
+                continue
+            name = data.get("name")
+            desc = data.get("description")
+            if name != sdir.name or not isinstance(name, str) or not slug_re.match(name) or len(name) > 64:
+                c.fail(f"{rel} invalid name {name!r} for dir {sdir.name!r}")
+            else:
+                c.ok(f"{rel} name OK")
+            if not isinstance(desc, str) or not desc.strip() or len(desc) > 1024:
+                c.fail(f"{rel} invalid description")
+            else:
+                c.ok(f"{rel} description OK")
+
+    # 5. Parity of standalone skills across .agents, .claude, .cursor
+    for name in STANDALONE_SKILLS:
+        canonical = (REPO_ROOT / ".agents/skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        for plat in [".claude", ".cursor"]:
+            other = (REPO_ROOT / plat / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            if other != canonical:
+                c.fail(f"{plat}/skills/{name}/SKILL.md drifted from .agents/skills/{name}/SKILL.md")
+            else:
+                c.ok(f"{plat}/skills/{name}/SKILL.md synced with canonical")
+
+    # 6. Codex config.toml & prompts
+    toml_path = REPO_ROOT / ".codex/config.toml"
+    if toml_path.is_file() and tomllib is not None:
+        try:
+            tomllib.loads(toml_path.read_text(encoding="utf-8"))
+            c.ok(".codex/config.toml valid TOML")
+        except Exception as exc:
+            c.fail(f".codex/config.toml invalid TOML: {exc}")
+
+    for pfile in sorted((REPO_ROOT / ".codex/prompts").glob("*.md")):
+        rel = pfile.relative_to(REPO_ROOT).as_posix()
+        txt = pfile.read_text(encoding="utf-8")
+        has_fm, data, err = parse_frontmatter(txt)
+        if not has_fm or err or data is None or not data.get("description"):
+            c.fail(f"{rel} invalid frontmatter")
+        else:
+            c.ok(f"{rel} frontmatter OK")
+        if "$ARGUMENTS" not in txt:
+            c.fail(f"{rel} missing $ARGUMENTS placeholder")
+        else:
+            c.ok(f"{rel} has $ARGUMENTS")
+
+    # 7. Claude & Cursor command frontmatter
+    for cmd_dir in [".claude/commands", ".cursor/commands"]:
+        for cfile in sorted((REPO_ROOT / cmd_dir).glob("*.md")):
+            rel = cfile.relative_to(REPO_ROOT).as_posix()
+            txt = cfile.read_text(encoding="utf-8")
+            has_fm, data, err = parse_frontmatter(txt)
+            if not has_fm or err or data is None or not data.get("description"):
+                c.fail(f"{rel} invalid command frontmatter")
+            else:
+                c.ok(f"{rel} frontmatter OK")
+
+    # 8. Existing-convention precedence guardrail across all 4 platforms
+    for rel in [
+        "AGENTS.md",
+        "GEMINI.md",
+        ".agents/rules/team-workflow.md",
+        ".claude/rules/team-workflow.md",
+        ".cursor/rules/team-workflow.mdc",
+    ]:
+        txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        if "项目既有" in txt:
+            c.ok(f"{rel} has existing-convention precedence rule")
+        else:
+            c.fail(f"{rel} missing existing-convention precedence rule")
+
+    # 9. Phase 0 codemap core guardrails (read-only + zread privacy gate + CODEMAP.md)
+    codemap_txt = (REPO_ROOT / ".agents/skills/team-build-codemap/SKILL.md").read_text(encoding="utf-8")
+    for token in ["严格只读", "zread", "纯本地零上传", "CODEMAP.md", "docs/code-map/", "漂移"]:
+        if token in codemap_txt:
+            c.ok(f"team-build-codemap contains {token}")
+        else:
+            c.fail(f"team-build-codemap missing required keyword: {token}")
+
+
+def check_links_and_hygiene(c: Checker) -> None:
+    link_re = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+    for md in sorted(REPO_ROOT.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        rel = md.relative_to(REPO_ROOT).as_posix()
+        cleaned = strip_fenced_blocks(md.read_text(encoding="utf-8"))
+        for m in link_re.finditer(cleaned):
+            raw = m.group(1).strip()
+            if not raw or raw.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target = raw.split("#", 1)[0].strip()
+            if not target or "<" in target or ">" in target:
+                continue
+            resolved = (md.parent / target).resolve()
+            if not resolved.exists():
+                c.fail(f"Broken relative link in {rel}: ({raw})")
+            else:
+                c.ok(f"link OK: {rel} -> {raw}")
+
+    secret_patterns = [
+        ("GitHub PAT", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
+        ("OpenAI key", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
+        ("AWS Key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+        ("Private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ]
+    for root, dirs, files in os.walk(REPO_ROOT):
+        if ".git" in dirs:
+            dirs.remove(".git")
+        for fn in files:
+            fp = Path(root) / fn
+            rel = fp.relative_to(REPO_ROOT).as_posix()
+            if fn == ".DS_Store":
+                c.fail(f"Forbidden .DS_Store found: {rel}")
+                continue
+            if fp.suffix not in {".md", ".mdc", ".sh", ".ps1", ".toml", ".py", ".json"}:
+                continue
+            txt = fp.read_text(encoding="utf-8", errors="ignore")
+            for label, pat in secret_patterns:
+                if pat.search(txt):
+                    c.fail(f"Potential secret ({label}) in {rel}")
+    c.ok("Repository hygiene scan completed")
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    c = Checker()
+    check_structure(c)
+    check_specs_and_guardrails(c)
+    check_links_and_hygiene(c)
+
+    print("========================================")
+    print("openspec-superpower-team 仓库规范校验")
+    print("========================================")
+    print(f"通过项: {c.passed}")
+    print(f"失败项: {len(c.failures)}")
+    if c.failures:
+        return 1
+    print("ALL CHECKS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

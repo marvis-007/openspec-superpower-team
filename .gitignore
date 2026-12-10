@@ -1,0 +1,19 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / Test artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/results/
+
+# Local generated cognition caches (do not commit from template repo)
+.zread/
+CODEMAP.md
+docs/code-map/
+docs/wiki/
