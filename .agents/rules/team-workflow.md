@@ -17,6 +17,7 @@ trigger: always_on
 - **Phase 6 `/team-review`**：加载 `guard-review`，执行五维代码评审与分级阻断判定。
 - **Phase 7 `/team-archive`**：确认全部必需任务与证据齐备后归档变更、同步长期规格，并提示刷新受影响 `CODEMAP.md` 模块页。
 - **Phase 8 `/team-retro`**：加载 `guard-retro`，复盘协作并把失误案例沉淀为护栏规则。
+- **快捷通道 `/team-fix`**：日常 Bug 修复首选（查根因与复杂度分流 → 写复现失败测试 → 遵循项目既有规范做最小修复 → 项目门禁实证验收；遇表结构/脏数据/跨多模块高危改造自动升级至 `/team-propose`）。
 
 ## 2. 项目既有开发规范优先（兼容原则）
 
@@ -37,5 +38,6 @@ trigger: always_on
 ## 4. 命令参数约定
 
 - `team-build-codemap`：可选 `--scope <module>`、`--mode local|zread|auto`、`--refresh`。
+- `team-fix`：支持 `--dry-run` 及报错堆栈、日志或复现步骤描述。
 - `team-explore` / `team-propose`：支持自由需求描述或 `<change-id>`。
 - `team-plan` / `team-apply` / `team-verify` / `team-review` / `team-archive` / `team-retro`：需要明确的 `<change-id>`；未提供时先列出现有变更询问用户，绝不猜测。

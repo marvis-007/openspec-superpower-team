@@ -23,6 +23,7 @@
 | **Phase 6** | `team-review` | [SKILL.md](.agents/skills/team-review/SKILL.md) | 配合 `guard-review` 执行合并前五维评审与分级阻断判定 |
 | **Phase 7** | `team-archive` | [SKILL.md](.agents/skills/team-archive/SKILL.md) | 验证就绪后归档变更、合并长期规格并核查代码地图漂移 |
 | **Phase 8** | `team-retro` | [SKILL.md](.agents/skills/team-retro/SKILL.md) | 配合 `guard-retro` 复盘交付并把失误案例沉淀为护栏条款 |
+| **快捷修 Bug** | `team-fix` | [SKILL.md](.agents/skills/team-fix/SKILL.md) | 一键受控修 Bug（查根因 + 自动分流 → 复现失败测试 → 最小修复 → 项目门禁验收；高危复杂改造自动升级 `/team-propose`） |
 
 ### 独立工程护栏 Skills（Guardrails）
 

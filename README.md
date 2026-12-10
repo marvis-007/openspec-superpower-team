@@ -22,6 +22,7 @@
 | **Phase 6** | `/team-review` | `guard-review` | 合并前五维评审（规格一致、安全越权、测试质量、既有规范合规、回归面评估） |
 | **Phase 7** | `/team-archive` | `guard-verify` | 未完成必需任务强拦截；归档变更、同步长期规格并提示增量刷新受影响 `CODEMAP.md` |
 | **Phase 8** | `/team-retro` | `guard-retro` | 复盘本轮协作，将 AI 失误案例（Bad Cases）沉淀回护栏规则与自检清单 |
+| **快捷修 Bug** | `/team-fix` | `guard-build` + `guard-verify` | 日常排障一键闭环：查根因 + 自动分流 → 写复现失败测试 → 遵循既有规范最小修复 → 跑项目门禁验证（高危复杂 Bug 自动升级 `/team-propose`） |
 
 ---
 
@@ -33,19 +34,19 @@ openspec-superpower-team/
 ├── GEMINI.md                       # Google Antigravity（反重力）工作区入口
 ├── .agents/                        # Antigravity + Codex 共享标准目录
 │   ├── rules/team-workflow.md      # Antigravity 常驻规则（trigger: always_on）
-│   └── skills/                     # 15 个标准 Skill（9 个 team-* 命令 + 6 个 guard-* 护栏）
+│   └── skills/                     # 16 个标准 Skill（10 个 team-* 命令 + 6 个 guard-* 护栏）
 ├── .codex/                         # OpenAI Codex 专属配置与旧版 CLI 兼容 Prompts
 │   ├── config.toml                 # trusted workspace 项目配置
 │   ├── README.md                   # Codex 使用与兼容说明
-│   └── prompts/team-*.md           # 9 个 /prompts:team-* 兼容命令
+│   └── prompts/team-*.md           # 10 个 /prompts:team-* 兼容命令
 ├── .claude/                        # Claude Code 原生配置
 │   ├── rules/team-workflow.md      # 项目级常驻交付规则
-│   ├── commands/team-*.md          # 9 个 /team-* 斜杠命令
-│   └── skills/                     # team-build-codemap + 6 个 guard-* 护栏
+│   ├── commands/team-*.md          # 10 个 /team-* 斜杠命令
+│   └── skills/                     # team-build-codemap + team-fix + 6 个 guard-* 护栏
 ├── .cursor/                        # Cursor 原生配置
 │   ├── rules/team-workflow.mdc     # 常驻规则（alwaysApply: true）
-│   ├── commands/team-*.md          # 9 个 /team-* 命令
-│   └── skills/                     # team-build-codemap + 6 个 guard-* 护栏
+│   ├── commands/team-*.md          # 10 个 /team-* 命令
+│   └── skills/                     # team-build-codemap + team-fix + 6 个 guard-* 护栏
 ├── openspec/                       # 规格驱动模板
 │   ├── project.md                  # 项目认知基线与既有规范登记模板
 │   └── templates/                  # proposal / design / tasks / spec-delta 模板
@@ -80,29 +81,38 @@ cd openspec-superpower-team
 
 > 详细平台单独安装、全局安装（`--scope global`）以及**已有开发规范项目的兼容与零侵入接入方案**，请参阅 [INSTALL.md](INSTALL.md)。
 
-### 2. 日常开发调用示例
+### 2. 上手速查：日常只记 5 个高频命令就够用
 
-**Claude Code / Cursor / Google Antigravity（反重力）**：
+不必死记全部阶段，90% 的开发与排障场景按下面 3 套剧本直接用即可：
 
-```text
-/team-build-codemap --mode local        # Phase 0：项目建认知（纯本地零上传，对业务源码只读）**注意**：无论 0-1 新项目还是 1-n 老项目，首次接入都建议执行一次。
-/team-explore 梳理退款状态机改造方案     # Phase 1：澄清需求、对比方案（只读不改代码）
-/team-propose refund-state-machine      # Phase 2：生成 OpenSpec 提案、设计与任务单
-/team-plan refund-state-machine         # Phase 3：审计任务粒度、依赖与验证方法
-/team-apply refund-state-machine        # Phase 4：按任务增量实现 + TDD + 证据勾选
-/team-verify refund-state-machine       # Phase 5：四级实证验收
-/team-review refund-state-machine       # Phase 6：合并前五维代码评审
-/team-archive refund-state-machine      # Phase 7：归档变更并核查代码地图漂移
-/team-retro refund-state-machine        # Phase 8：复盘并沉淀防错条款
-```
+1. **首次打开项目（只跑 1 次建地图）**：
+   ```text
+   /team-build-codemap --mode local        # Phase 0：项目建认知（纯本地零上传，对业务源码只读）
+   ```
+   > **注意**：无论 0-1 新项目还是 1-n 老项目，首次接入都建议执行一次该命令。
+2. **日常修 Bug（1 句话闭环）**：
+   ```text
+   /team-fix 点击提交报 500，报错堆栈：<粘贴日志或复现步骤>
+   # 想先只查原因不动代码，可加 --dry-run：
+   /team-fix --dry-run 订单偶发重复扣库存，现象：<粘贴现象>
+   ```
+   > 单点/明确 Bug 会自动跑通「查根因 → 写复现失败测试 → 最小修复 → 跑项目门禁验收」；若涉及表结构/历史脏数据/跨多模块改造，会自动停步并提示改走 `/team-propose`。
+3. **做新功能 / 复杂改造（4 步主线）**：
+   ```text
+   /team-explore 梳理退款状态机改造方案     # 1. 查源码、聊清方案（只读不改代码）
+   /team-propose refund-state-machine      # 2. 出提案与任务清单，停下来等你拍板
+   /team-apply refund-state-machine        # 3. 按清单一步步写测试+改代码
+   /team-verify refund-state-machine       # 4. 跑全量测试与 Lint 出证据验货
+   # 可选收尾（大需求推荐）：/team-plan、/team-review、/team-archive、/team-retro
+   ```
 
-**OpenAI Codex（v0.117+ / Codex App）**：
+**OpenAI Codex（v0.117+ / Codex App）**：将上述命令前缀 `/` 换为 `$` 即可，例如：
 
 ```text
 $team-build-codemap --mode local
+$team-fix 点击提交报 500，报错堆栈：<粘贴日志或复现步骤>
 $team-explore 梳理退款状态机改造方案
 $team-propose refund-state-machine
-...
 ```
 
 ---

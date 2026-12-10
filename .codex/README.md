@@ -7,6 +7,7 @@
 直接把仓库中的 `AGENTS.md`、`.agents/skills/` 与 `.codex/config.toml` 放入目标项目根目录（或运行 `scripts/install.sh --platform codex`），即可原生调用：
 
 - `$team-build-codemap --mode local`（Phase 0：建认知与代码地图）
+- `$team-fix <报错日志或复现步骤>`（快捷通道：一键受控修 Bug，高危复杂 Bug 自动升级 `$team-propose`）
 - `$team-explore <问题>`（Phase 1：需求探索）
 - `$team-propose <change-id>`（Phase 2：创建 OpenSpec 提案）
 - `$team-plan <change-id>`（Phase 3：任务拆解审计）

@@ -124,8 +124,8 @@ cp -R <repo>/openspec/templates/. openspec/templates/
 
 ## 三、按需精简安装（最小闭环）
 
-若只需先启用「建认知 + 提案 + 实现 + 验收 + 归档」最小闭环，只复制以下子集即可：
-- 命令：`team-build-codemap`、`team-propose`、`team-apply`、`team-verify`、`team-archive`
+若只需先启用「建认知 + 快捷修 Bug + 最小交付闭环」，只复制以下子集即可：
+- 命令：`team-build-codemap`、`team-fix`、`team-propose`、`team-apply`、`team-verify`、`team-archive`
 - 护栏：`guard-spec`、`guard-build`、`guard-verify`
 
 ---

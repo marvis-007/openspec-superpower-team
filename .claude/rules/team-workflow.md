@@ -13,6 +13,7 @@
 - `/team-review`（Phase 6）：配合 `guard-review` 执行合并前五维代码评审
 - `/team-archive`（Phase 7）：确认任务与证据齐备后归档规格，并检查代码地图漂移
 - `/team-retro`（Phase 8）：配合 `guard-retro` 复盘交付并沉淀防错条款
+- `/team-fix`（快捷修 Bug）：查根因与复杂度分流 → 复现失败测试 → 遵循既有规范最小修复 → 项目门禁实证验收（高危复杂 Bug 自动升级 `/team-propose`）
 
 ## 2. 项目既有开发规范优先（兼容原则）
 

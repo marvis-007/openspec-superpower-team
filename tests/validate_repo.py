@@ -25,6 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 COMMANDS = [
     "team-build-codemap",
+    "team-fix",
     "team-explore",
     "team-propose",
     "team-plan",
@@ -44,7 +45,7 @@ GUARDS = [
     "guard-retro",
 ]
 
-STANDALONE_SKILLS = ["team-build-codemap", *GUARDS]
+STANDALONE_SKILLS = ["team-build-codemap", "team-fix", *GUARDS]
 
 
 class Checker:
@@ -311,6 +312,14 @@ def check_specs_and_guardrails(c: Checker) -> None:
             c.ok(f"team-build-codemap contains {token}")
         else:
             c.fail(f"team-build-codemap missing required keyword: {token}")
+
+    # 10. /team-fix core guardrails (root cause + repro test + escalation gate + existing-convention precedence)
+    fix_txt = (REPO_ROOT / ".agents/skills/team-fix/SKILL.md").read_text(encoding="utf-8")
+    for token in ["根因", "复现", "/team-propose", "--dry-run", "项目既有"]:
+        if token in fix_txt:
+            c.ok(f"team-fix contains {token}")
+        else:
+            c.fail(f"team-fix missing required keyword: {token}")
 
 
 def check_links_and_hygiene(c: Checker) -> None:

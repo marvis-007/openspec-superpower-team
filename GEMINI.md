@@ -5,11 +5,12 @@
 ## 装载说明
 
 - **常驻规则**：[`.agents/rules/team-workflow.md`](.agents/rules/team-workflow.md)（`trigger: always_on`）与 [`AGENTS.md`](AGENTS.md)
-- **按需技能与斜杠命令**：[`.agents/skills/`](.agents/skills/)（9 个 `/team-*` 阶段命令 + 6 个 `guard-*` 工程护栏）
+- **按需技能与斜杠命令**：[`.agents/skills/`](.agents/skills/)（10 个 `/team-*` 工作流命令 + 6 个 `guard-*` 工程护栏）
 - **跨项目全局目录**：`~/.gemini/config/skills/` 与 `~/.gemini/config/rules/`（详见 [`INSTALL.md`](INSTALL.md)）
 
-## `/team-*` 工作流快捷入口（Phase 0 ~ Phase 8）
+## `/team-*` 工作流快捷入口（Phase 0 ~ Phase 8 + 一键修 Bug）
 
+- **快捷修 Bug（日常排障首选）**：`/team-fix [--dry-run] <报错日志或复现步骤>`
 - **Phase 0（项目建认知，对业务源码只读）**：`/team-build-codemap [--scope <module>] [--mode local|zread|auto] [--refresh]`
 - **Phase 1（需求探索与方案对比，只读）**：`/team-explore <问题或想法>`
 - **Phase 2（创建 OpenSpec 规格提案）**：`/team-propose <change-id 或描述>`
