@@ -8,15 +8,17 @@
 
 ## 9 阶段工作流命令路由
 
-全部标准 Skill 位于 [`.agents/skills/`](.agents/skills/)：
-- **Google Antigravity（反重力）**：通过 `/team-*` 斜杠命令或自然语言调用
-- **OpenAI Codex（v0.117+ / App）**：通过 `$team-*`、`/skills` 选择器或自然语言调用（旧版 CLI 见 [`.codex/prompts/`](.codex/prompts/)）
+全部 18 个标准 Skill（12 个 `/team*` 工作流命令 + 6 个 `guard-*` 独立工程护栏）位于 [`.agents/skills/`](.agents/skills/)：
+- **Google Antigravity（反重力）**：通过 `/team`、`/team-*` 斜杠命令或自然语言调用
+- **OpenAI Codex（v0.117+ / App）**：通过 `$team`、`$team-*`、`/skills` 选择器或自然语言调用（旧版 CLI 见 [`.codex/prompts/`](.codex/prompts/)）
 
 | 阶段 | Skill / 命令 | 路径 | 职责与核心约束 |
 |------|--------------|------|----------------|
+| **智能总入口** | `team` | [SKILL.md](.agents/skills/team/SKILL.md) | 自动探测仓库状态、配置与意图，路由至 `/team-build-codemap`、`/team-resume`、`/team-fix`、`/team-explore` 或 `/team-propose` |
+| **断点续跑** | `team-resume` | [SKILL.md](.agents/skills/team-resume/SKILL.md) | 零依赖只读扫描 git 状态、`CODEMAP.md` 与 `openspec/changes/` 进度，还原断点与下一步命令 |
 | **Phase 0** | `team-build-codemap` | [SKILL.md](.agents/skills/team-build-codemap/SKILL.md) | 建立/刷新项目认知（`zread` 安全闸门或纯本地零上传兜底 + 六步法 `CODEMAP.md` + `docs/code-map/<module>.md`）；**对业务源码严格只读** |
 | **Phase 1** | `team-explore` | [SKILL.md](.agents/skills/team-explore/SKILL.md) | 需求澄清与多方案权衡（先查代码地图再核实实时源码）；不写代码、不改文件 |
-| **Phase 2** | `team-propose` | [SKILL.md](.agents/skills/team-propose/SKILL.md) | 配合 `guard-spec` 输出 `openspec/changes/<id>/` 全套提案并停止等待评审 |
+| **Phase 2** | `team-propose` | [SKILL.md](.agents/skills/team-propose/SKILL.md) | 配合 `guard-spec` 输出 `openspec/changes/<id>/` 全套提案（`fast` 模式使用精简 `brief.md`）并停止等待评审 |
 | **Phase 3** | `team-plan` | [SKILL.md](.agents/skills/team-plan/SKILL.md) | 配合 `guard-plan` 审计任务原子粒度（<1h）、依赖顺序与验收方式 |
 | **Phase 4** | `team-apply` | [SKILL.md](.agents/skills/team-apply/SKILL.md) | 配合 `guard-build` 单任务增量实现 + 测试守护 + 实证勾选 |
 | **Phase 5** | `team-verify` | [SKILL.md](.agents/skills/team-verify/SKILL.md) | 配合 `guard-verify` 执行四级实证验收并回溯全部验收标准 |
@@ -33,6 +35,13 @@
 - [guard-verify](.agents/skills/guard-verify/SKILL.md)：四级实证验收与反幻觉门禁
 - [guard-review](.agents/skills/guard-review/SKILL.md)：五维代码审查与分级阻断门禁
 - [guard-retro](.agents/skills/guard-retro/SKILL.md)：复盘与失误案例回填门禁
+
+### 项目级轻量配置（可选）
+
+目标仓库可在 [`openspec/config.yaml`](openspec/config.yaml) 中声明默认运行档位与验证命令（不配置则默认 `standard`，完全向后兼容）：
+- `mode: standard | fast`：控制规格与交付深度（`fast` 模式采用精简 [`brief.md`](openspec/templates/brief.md) 提案；若涉及表结构变更、脏数据清洗、破坏性 API 或跨 3+ 模块重构仍强制回升 `standard`）。
+- `review_level: light | standard | strict`：控制 `/team-review` 评审严格度与阻断策略。
+- `verify_commands`：显式列出项目既有的 lint / typecheck / test / build 命令，供验收与修复流程直接复用。
 
 ## 不可协商的全局硬护栏
 

@@ -1,0 +1,49 @@
+# OpenSpec Superpower Team 轻量工作流配置（可选文件 / 零运行时依赖）
+#
+# 说明：
+# - 本文件完全可选：若仓库中不存在 openspec/config.yaml，所有工作流命令均自动回退到安全默认值
+#   （mode: standard、review_level: standard、codemap.default_mode: local）。
+# - 本文件为纯声明式静态配置，零运行时、零后台进程、无需额外依赖，供各 /team-* 指令按需读取。
+
+version: 1
+
+# 工作流模式：standard | fast
+# - standard（默认）：完整 9 阶段严格 OpenSpec 四件套流程（proposal.md + design.md + tasks.md + specs/），
+#   适合中大型需求、跨模块改造、架构变更与高风险场景。
+# - fast：强模型轻量快车道，使用单页 brief.md + tasks.md，适合边界清晰、影响可控的中小改动；
+#   若实现过程中触发自动升级闸门（涉及 DB 表结构迁移、历史脏数据修复、破坏性 API/权限模型变更、
+#   或波及 3 个及以上核心模块重构），必须立即停止并自动升级回 standard 模式。
+mode: standard
+
+# 代码评审与验收严格度：light | standard | strict
+# - light：轻量快速模式，聚焦主流程正确性、范围边界与核心门禁（适合低风险内部改动）。
+# - standard（默认）：标准五维评审与四级实证验收，平衡交付效率与工程质量。
+# - strict：严格发布门禁，强制全量回归、逐条核对 specs/ 与业务红线、显式迁移/回滚演练证据。
+review_level: standard
+
+# 代码地图构建与刷新默认策略（Phase 0 /team-build-codemap）
+codemap:
+  # 可选值：local | zread | auto
+  # - local（默认）：纯本地静态分析，零源码上传；私有仓库与企业内网仓库请始终保持 local。
+  # - zread：经显式安全确认后调用 zread 生成增强 Wiki（仅限已获授权的非敏感仓库）。
+  # - auto：按仓库属性与环境自动判定（未获明确授权时仍回退 local）。
+  default_mode: local
+
+# 项目既有规范与门禁命令声明（与 openspec/project.md 配合使用）
+project_conventions:
+  # 规范优先级：existing_first 表示当通用工作流模板与项目既有规范冲突时，一律以项目既有规范为最高优先。
+  precedence: existing_first
+
+  # 项目既有规范文档路径列表（相对仓库根目录；按需改为列表并取消下方示例注释）
+  docs: []
+  # - CLAUDE.md
+  # - CONTRIBUTING.md
+  # - docs/coding-standards.md
+
+  # 项目既有门禁与校验命令（留空字符串表示未配置；填写后供 /team-apply、/team-verify、/team-review、/team-fix 自动复用）
+  verify_commands:
+    lint: ""       # 示例："pnpm lint" / "npm run lint" / "ruff check ."
+    typecheck: ""  # 示例："pnpm typecheck" / "tsc --noEmit" / "mypy ."
+    build: ""      # 示例："pnpm build" / "go build ./..." / "cargo build"
+    unit_test: ""  # 示例："pnpm test" / "pytest" / "go test ./..."
+    e2e_test: ""   # 示例："pnpm test:e2e" / "playwright test"

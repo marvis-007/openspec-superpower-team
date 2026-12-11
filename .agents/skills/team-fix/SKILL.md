@@ -42,17 +42,17 @@ description: 一键受控修 Bug（/team-fix 或 $team-fix）：先查根因与�
 
 ### Step 3：最小修复（Green）
 
-1. 读取 `openspec/project.md` 及目标仓库既有开发规范（`CLAUDE.md`、`AGENTS.md`、Linter/CI 配置），**编码风格、分层与错误处理一律以项目既有规范优先**。
+1. 读取 `openspec/config.yaml`（如存在，优先读取其中的 `project_conventions.verify_commands` 及项目约定）、`openspec/project.md` 及目标仓库既有开发规范（`CLAUDE.md`、`AGENTS.md`、Linter/CI 配置），**编码风格、分层与错误处理一律以项目既有规范优先**。
 2. 仅围绕根因做最小范围修复，**严禁顺手格式化或重构无关文件**。
-3. 重新运行 Step 2 的复现用例，确认由红转绿。
+3. 重新运行 Step 2 的复现用例（若 `openspec/config.yaml` 已配置 `project_conventions.verify_commands` 的 `unit_test`，可直接复用该配置命令跑定向或单元测试），确认由红转绿。
 
 ### Step 4：回归验收与收尾（Verify）
 
-1. 直接执行项目既有的 lint / typecheck / test / build 命令，保留真实退出码与关键输出。
+1. 执行项目门禁回归验证：若 `openspec/config.yaml` 定义了非空的 `project_conventions.verify_commands`，优先直接执行其中配置的 `lint` / `typecheck` / `build` / `unit_test` 命令；未配置或对应字段为空时，回退执行项目既有的 lint / typecheck / test / build 原生命令或 CI 门禁（始终遵循项目既有规范优先），保留真实退出码与关键输出。
 2. 输出精简交付报告：
    - **根因结论**（`文件:行号` + 触发机理）
    - **改动清单**（仅列实际修改文件与改动要点）
-   - **实证结果**（复现用例先红后绿记录 + 项目既有门禁真实输出）
+   - **实证结果**（复现用例先红后绿记录 + `verify_commands` / 项目既有门禁真实输出）
    - **未验证/风险提示**（如有受限检查项如实披露；若改动影响了 `CODEMAP.md` 链路或新增历史坑点，提示按需运行 `/team-build-codemap --scope <module> --refresh`）
 
 ## 不可协商禁令

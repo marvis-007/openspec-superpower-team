@@ -39,24 +39,38 @@ def assert_fresh_install(target: Path) -> None:
         "AGENTS.md",
         "GEMINI.md",
         ".agents/rules/team-workflow.md",
+        ".agents/skills/team/SKILL.md",
+        ".agents/skills/team-resume/SKILL.md",
         ".agents/skills/team-build-codemap/SKILL.md",
         ".agents/skills/team-fix/SKILL.md",
         ".agents/skills/guard-spec/SKILL.md",
         ".codex/config.toml",
         ".codex/README.md",
+        ".codex/prompts/team.md",
+        ".codex/prompts/team-resume.md",
         ".codex/prompts/team-build-codemap.md",
         ".codex/prompts/team-fix.md",
         ".claude/rules/team-workflow.md",
+        ".claude/commands/team.md",
+        ".claude/commands/team-resume.md",
         ".claude/commands/team-build-codemap.md",
         ".claude/commands/team-fix.md",
+        ".claude/skills/team/SKILL.md",
+        ".claude/skills/team-resume/SKILL.md",
         ".claude/skills/team-build-codemap/SKILL.md",
         ".claude/skills/team-fix/SKILL.md",
         ".cursor/rules/team-workflow.mdc",
+        ".cursor/commands/team.md",
+        ".cursor/commands/team-resume.md",
         ".cursor/commands/team-build-codemap.md",
         ".cursor/commands/team-fix.md",
+        ".cursor/skills/team/SKILL.md",
+        ".cursor/skills/team-resume/SKILL.md",
         ".cursor/skills/team-build-codemap/SKILL.md",
         ".cursor/skills/team-fix/SKILL.md",
         "openspec/project.md",
+        "openspec/config.yaml",
+        "openspec/templates/brief.md",
         "openspec/templates/proposal.md",
     ]
     missing = [rel for rel in expected if not (target / rel).is_file()]
@@ -74,6 +88,7 @@ def seed_existing_project(target: Path) -> dict[str, str]:
         ".cursor/rules/custom.mdc": "---\nalwaysApply: true\n---\n# Custom Cursor Rule\n",
         ".agents/rules/custom.md": "---\ntrigger: always_on\n---\n# Custom Antigravity Rule\n",
         "openspec/project.md": "# Custom Project Baseline\n",
+        "openspec/config.yaml": "version: 1\nmode: fast\nreview_level: strict\n",
     }
     for rel, body in custom_files.items():
         fp = target / rel
@@ -94,6 +109,7 @@ def assert_no_clobber(target: Path, custom_files: dict[str, str]) -> None:
         ".codex/config.openspec-superpower-team.toml",
         ".codex/README.openspec-superpower-team.md",
         "openspec/project.template.md",
+        "openspec/config.template.yaml",
     ]
     missing = [rel for rel in sidecars if not (target / rel).is_file()]
     if missing:

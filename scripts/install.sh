@@ -175,6 +175,10 @@ install_openspec() {
     "$REPO_ROOT/openspec/project.md" \
     "$TARGET_DIR/openspec/project.md" \
     "$TARGET_DIR/openspec/project.template.md"
+  copy_if_missing_or_sidecar \
+    "$REPO_ROOT/openspec/config.yaml" \
+    "$TARGET_DIR/openspec/config.yaml" \
+    "$TARGET_DIR/openspec/config.template.yaml"
   echo "  + 已安装 $TARGET_DIR/openspec/templates/"
 }
 

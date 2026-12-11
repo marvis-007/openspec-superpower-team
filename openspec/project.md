@@ -23,6 +23,7 @@
 ├── .zread/wiki/            # 经安全确认后由 zread 生成的 Wiki（可选）
 ├── openspec/
 │   ├── project.md          # 本文件：项目认知基线与既有规范登记
+│   ├── config.yaml         # 轻量工作流配置（可选：mode / review_level / verify_commands）
 │   ├── specs/              # 已归档生效的长期系统规格
 │   ├── changes/            # 进行中的变更提案
 │   └── archive/            # 已完成归档的历史变更
@@ -35,8 +36,8 @@
 
 > 当工作流通用模板与本节登记的项目既有规范冲突时，编码风格、目录分层、命名、安全与业务红线一律以本项目既有规范优先。
 
-- **既有规范文档**：`[如 CLAUDE.md / CONTRIBUTING.md / docs/coding-standards.md]`
-- **既有门禁与校验命令**（`/team-verify` 与 `/team-review` 优先直接复用）：
+- **既有规范文档**：`[如 CLAUDE.md / CONTRIBUTING.md / docs/coding-standards.md]`（也可在 `openspec/config.yaml` 的 `project_conventions.docs` 中登记）
+- **既有门禁与校验命令**（也可在 `openspec/config.yaml` 的 `project_conventions.verify_commands` 中结构化声明，供 `/team-apply`、`/team-verify`、`/team-review` 与 `/team-fix` 自动复用）：
   - Lint / Format：`[如 pnpm lint]`
   - Typecheck / Build：`[如 pnpm build]`
   - Test：`[如 pnpm test / pytest / go test ./...]`
@@ -46,13 +47,16 @@
 
 ## 4. 交付工作流（Phase 0 ~ Phase 8）
 
+- **智能总入口**：`/team <需求、问题或目标>` — 自动识别仓库认知状态与改动风险，按需路由至最合适阶段（支持 `standard` 与 `fast` 模式）
+- **一键断点续跑**：`/team-resume [change-id]` — 自动扫描当前 `openspec/changes/` 进度、未完成任务与验证证据，无缝续跑中断流程
+
 0. `/team-build-codemap` — 建认知与代码地图（业务源码只读）
 1. `/team-explore` — 需求探索与方案权衡
-2. `/team-propose` — 编写 OpenSpec 提案与增量规格
+2. `/team-propose` — 编写 OpenSpec 提案与增量规格（`fast` 模式下生成单页 `brief.md` + `tasks.md`）
 3. `/team-plan` — 审计任务粒度与依赖排序
 4. `/team-apply` — 单任务受控增量实现与测试守护
 5. `/team-verify` — 四级实证验收
 6. `/team-review` — 合并前五维评审
 7. `/team-archive` — 归档变更与地图保鲜
 8. `/team-retro` — 复盘沉淀防错条款
-- 快捷通道：`/team-fix <报错或复现步骤>` — 日常单点/明确 Bug 一键受控修复（查根因 → 复现失败测试 → 最小修复 → 门禁验证；高危复杂 Bug 自动升级 `/team-propose`）
+- **快捷通道**：`/team-fix <报错或复现步骤>` — 日常单点/明确 Bug 一键受控修复（查根因 → 复现失败测试 → 最小修复 → 门禁验证；高危复杂 Bug 自动升级 `/team-propose`）

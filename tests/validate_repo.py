@@ -24,6 +24,8 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 COMMANDS = [
+    "team",
+    "team-resume",
     "team-build-codemap",
     "team-fix",
     "team-explore",
@@ -45,7 +47,7 @@ GUARDS = [
     "guard-retro",
 ]
 
-STANDALONE_SKILLS = ["team-build-codemap", "team-fix", *GUARDS]
+STANDALONE_SKILLS = ["team", "team-resume", "team-build-codemap", "team-fix", *GUARDS]
 
 
 class Checker:
@@ -145,6 +147,8 @@ def check_structure(c: Checker) -> None:
         "LICENSE",
         ".gitignore",
         "openspec/project.md",
+        "openspec/config.yaml",
+        "openspec/templates/brief.md",
         "openspec/templates/proposal.md",
         "openspec/templates/design.md",
         "openspec/templates/tasks.md",
@@ -250,9 +254,15 @@ def check_specs_and_guardrails(c: Checker) -> None:
 
     # 5. Parity of standalone skills across .agents, .claude, .cursor
     for name in STANDALONE_SKILLS:
-        canonical = (REPO_ROOT / ".agents/skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        canonical_path = REPO_ROOT / ".agents/skills" / name / "SKILL.md"
+        if not canonical_path.is_file():
+            continue
+        canonical = canonical_path.read_text(encoding="utf-8")
         for plat in [".claude", ".cursor"]:
-            other = (REPO_ROOT / plat / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            other_path = REPO_ROOT / plat / "skills" / name / "SKILL.md"
+            if not other_path.is_file():
+                continue
+            other = other_path.read_text(encoding="utf-8")
             if other != canonical:
                 c.fail(f"{plat}/skills/{name}/SKILL.md drifted from .agents/skills/{name}/SKILL.md")
             else:
@@ -321,6 +331,164 @@ def check_specs_and_guardrails(c: Checker) -> None:
         else:
             c.fail(f"team-fix missing required keyword: {token}")
 
+    # 11. /team smart entry guardrails
+    team_path = REPO_ROOT / ".agents/skills/team/SKILL.md"
+    if team_path.is_file():
+        team_txt = team_path.read_text(encoding="utf-8")
+        for token in [
+            "/team-build-codemap",
+            "/team-resume",
+            "/team-fix",
+            "/team-explore",
+            "openspec/config.yaml",
+            "项目既有",
+        ]:
+            if token in team_txt:
+                c.ok(f"team contains {token}")
+            else:
+                c.fail(f"team missing required keyword: {token}")
+    else:
+        c.fail("Missing .agents/skills/team/SKILL.md for guardrail check")
+
+    # 12. /team-resume resumable probe guardrails
+    resume_path = REPO_ROOT / ".agents/skills/team-resume/SKILL.md"
+    if resume_path.is_file():
+        resume_txt = resume_path.read_text(encoding="utf-8")
+        for token in [
+            "git status",
+            "openspec/changes/",
+            "tasks.md",
+            "CODEMAP.md",
+            "--dry-run",
+            "🔴",
+        ]:
+            if token in resume_txt:
+                c.ok(f"team-resume contains {token}")
+            else:
+                c.fail(f"team-resume missing required keyword: {token}")
+    else:
+        c.fail("Missing .agents/skills/team-resume/SKILL.md for guardrail check")
+
+    # 13. openspec/config.yaml schema validation
+    cfg_path = REPO_ROOT / "openspec/config.yaml"
+    if cfg_path.is_file():
+        cfg_txt = cfg_path.read_text(encoding="utf-8")
+        if yaml is not None:
+            try:
+                cfg = yaml.safe_load(cfg_txt)
+            except Exception as exc:
+                c.fail(f"openspec/config.yaml YAML syntax error: {exc}")
+            else:
+                if not isinstance(cfg, dict):
+                    c.fail("openspec/config.yaml must parse to a YAML mapping")
+                else:
+                    c.ok("openspec/config.yaml parsed as mapping")
+                    mode = cfg.get("mode")
+                    if mode in {"standard", "fast"}:
+                        c.ok(f"openspec/config.yaml mode={mode!r} OK")
+                    else:
+                        c.fail(
+                            f"openspec/config.yaml invalid mode: {mode!r} "
+                            "(expected 'standard' or 'fast')"
+                        )
+
+                    review_level = cfg.get("review_level")
+                    if review_level in {"light", "standard", "strict"}:
+                        c.ok(f"openspec/config.yaml review_level={review_level!r} OK")
+                    else:
+                        c.fail(
+                            f"openspec/config.yaml invalid review_level: {review_level!r} "
+                            "(expected 'light', 'standard', or 'strict')"
+                        )
+
+                    codemap = cfg.get("codemap")
+                    default_mode = codemap.get("default_mode") if isinstance(codemap, dict) else None
+                    if default_mode in {"local", "zread", "auto"}:
+                        c.ok(f"openspec/config.yaml codemap.default_mode={default_mode!r} OK")
+                    else:
+                        c.fail(
+                            f"openspec/config.yaml invalid codemap.default_mode: {default_mode!r} "
+                            "(expected 'local', 'zread', or 'auto')"
+                        )
+
+                    conv = cfg.get("project_conventions")
+                    precedence = conv.get("precedence") if isinstance(conv, dict) else None
+                    if precedence == "existing_first":
+                        c.ok("openspec/config.yaml project_conventions.precedence='existing_first' OK")
+                    else:
+                        c.fail(
+                            f"openspec/config.yaml invalid project_conventions.precedence: {precedence!r} "
+                            "(expected 'existing_first')"
+                        )
+
+                    verify_cmds = conv.get("verify_commands") if isinstance(conv, dict) else None
+                    required_verify_keys = ("lint", "typecheck", "build", "unit_test")
+                    if isinstance(verify_cmds, dict) and all(k in verify_cmds for k in required_verify_keys):
+                        c.ok("openspec/config.yaml project_conventions.verify_commands keys OK")
+                    else:
+                        missing_keys = (
+                            [k for k in required_verify_keys if k not in verify_cmds]
+                            if isinstance(verify_cmds, dict)
+                            else list(required_verify_keys)
+                        )
+                        c.fail(
+                            "openspec/config.yaml project_conventions.verify_commands must be a mapping "
+                            f"containing {list(required_verify_keys)} (missing: {missing_keys})"
+                        )
+        else:
+            non_comment_lines = [
+                line.strip()
+                for line in cfg_txt.splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
+            for key in ["mode:", "review_level:", "default_mode:", "precedence:", "verify_commands:"]:
+                if any(line.startswith(key) for line in non_comment_lines):
+                    c.ok(f"openspec/config.yaml contains key {key}")
+                else:
+                    c.fail(f"openspec/config.yaml missing required key line: {key}")
+    else:
+        c.fail("Missing openspec/config.yaml for schema check")
+
+    # 14. openspec/templates/brief.md required tokens
+    brief_path = REPO_ROOT / "openspec/templates/brief.md"
+    if brief_path.is_file():
+        brief_txt = brief_path.read_text(encoding="utf-8")
+        for token in ["In Scope", "Out of Scope", "AC-", "🔴", "standard"]:
+            if token in brief_txt:
+                c.ok(f"openspec/templates/brief.md contains {token}")
+            else:
+                c.fail(f"openspec/templates/brief.md missing required keyword: {token}")
+    else:
+        c.fail("Missing openspec/templates/brief.md for guardrail check")
+
+    # 15. Dual-mode & review-level integration checks
+    integration_checks = [
+        (
+            [".agents/skills/team-propose/SKILL.md", ".agents/skills/guard-spec/SKILL.md"],
+            ["openspec/config.yaml", "fast", "standard", "brief.md"],
+        ),
+        (
+            [".agents/skills/team-review/SKILL.md", ".agents/skills/guard-review/SKILL.md"],
+            ["openspec/config.yaml", "review_level", "light", "standard", "strict", "Blocker"],
+        ),
+        (
+            [".agents/skills/team-verify/SKILL.md", ".agents/skills/guard-verify/SKILL.md"],
+            ["openspec/config.yaml", "verify_commands", "brief.md"],
+        ),
+    ]
+    for rel_paths, tokens in integration_checks:
+        for rel in rel_paths:
+            p = REPO_ROOT / rel
+            if not p.is_file():
+                c.fail(f"Missing {rel} for dual-mode/review-level integration check")
+                continue
+            txt = p.read_text(encoding="utf-8")
+            for token in tokens:
+                if token in txt:
+                    c.ok(f"{rel} contains {token}")
+                else:
+                    c.fail(f"{rel} missing required keyword: {token}")
+
 
 def check_links_and_hygiene(c: Checker) -> None:
     link_re = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
@@ -357,7 +525,7 @@ def check_links_and_hygiene(c: Checker) -> None:
             if fn == ".DS_Store":
                 c.fail(f"Forbidden .DS_Store found: {rel}")
                 continue
-            if fp.suffix not in {".md", ".mdc", ".sh", ".ps1", ".toml", ".py", ".json"}:
+            if fp.suffix not in {".md", ".mdc", ".sh", ".ps1", ".toml", ".py", ".json", ".yaml", ".yml"}:
                 continue
             txt = fp.read_text(encoding="utf-8", errors="ignore")
             for label, pat in secret_patterns:

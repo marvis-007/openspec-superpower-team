@@ -15,6 +15,7 @@
 - `.codex/config.toml` → `.codex/config.openspec-superpower-team.toml`
 - `.codex/README.md` → `.codex/README.openspec-superpower-team.md`
 - `openspec/project.md` → `openspec/project.template.md`
+- `openspec/config.yaml` → `openspec/config.template.yaml`
 
 ### macOS / Linux / Git Bash
 
@@ -69,9 +70,10 @@ Antigravity 自动发现工作区根目录的 `.agents/`（`rules/` 与 `skills/
   [ -f AGENTS.md ] || cp <repo>/AGENTS.md AGENTS.md
   cp -R <repo>/openspec/templates/. openspec/templates/
   [ -f openspec/project.md ] || cp <repo>/openspec/project.md openspec/project.md
+  [ -f openspec/config.yaml ] || cp <repo>/openspec/config.yaml openspec/config.yaml
   ```
 - **全局级（`~/.gemini/config/`）**：复制 `.agents/skills/` 至 `~/.gemini/config/skills/`、`.agents/rules/` 至 `~/.gemini/config/rules/`。
-- **调用方式**：直接输入 `/team-build-codemap`、`/team-explore` 等斜杠命令或自然语言触发。
+- **调用方式**：直接输入 `/team`、`/team-resume`、`/team-build-codemap`、`/team-explore` 等斜杠命令或自然语言触发。
 
 ### 2. OpenAI Codex（Codex CLI v0.117+ & Codex App）
 
@@ -88,9 +90,10 @@ Codex 自动发现仓库根目录的 `AGENTS.md`、`.agents/skills/*/SKILL.md` �
   [ -f AGENTS.md ] || cp <repo>/AGENTS.md AGENTS.md
   cp -R <repo>/openspec/templates/. openspec/templates/
   [ -f openspec/project.md ] || cp <repo>/openspec/project.md openspec/project.md
+  [ -f openspec/config.yaml ] || cp <repo>/openspec/config.yaml openspec/config.yaml
   ```
-- **全局级**：复制 `.agents/skills/` 至 `~/.agents/skills/`；旧版 Codex CLI 如需 `/prompts:team-*` 可复制 `.codex/prompts/` 至 `~/.codex/prompts/`（详见 [`.codex/README.md`](.codex/README.md)）。
-- **调用方式**：`$team-build-codemap`、`$team-explore` 或 `/skills` 交互选择。
+- **全局级**：复制 `.agents/skills/` 至 `~/.agents/skills/`；旧版 Codex CLI 如需 `/prompts:team` 或 `/prompts:team-*` 可复制 `.codex/prompts/` 至 `~/.codex/prompts/`（详见 [`.codex/README.md`](.codex/README.md)）。
+- **调用方式**：`$team`、`$team-resume`、`$team-build-codemap`、`$team-explore` 或 `/skills` 交互选择。
 
 ### 3. Claude Code
 
@@ -103,9 +106,10 @@ Codex 自动发现仓库根目录的 `AGENTS.md`、`.agents/skills/*/SKILL.md` �
   cp -R <repo>/.claude/skills/. .claude/skills/
   cp -R <repo>/openspec/templates/. openspec/templates/
   [ -f openspec/project.md ] || cp <repo>/openspec/project.md openspec/project.md
+  [ -f openspec/config.yaml ] || cp <repo>/openspec/config.yaml openspec/config.yaml
   ```
 - **全局级（`~/.claude/`）**：复制 `.claude/commands/` 与 `.claude/skills/` 至 `~/.claude/`。
-- **调用方式**：`/team-build-codemap`、`/team-explore` 等斜杠命令。
+- **调用方式**：`/team`、`/team-resume`、`/team-build-codemap`、`/team-explore` 等斜杠命令。
 
 ### 4. Cursor
 
@@ -118,14 +122,17 @@ cp -R <repo>/.cursor/rules/. .cursor/rules/
 cp -R <repo>/.cursor/skills/. .cursor/skills/
 cp -R <repo>/openspec/templates/. openspec/templates/
 [ -f openspec/project.md ] || cp <repo>/openspec/project.md openspec/project.md
+[ -f openspec/config.yaml ] || cp <repo>/openspec/config.yaml openspec/config.yaml
 ```
+- **调用方式**：`/team`、`/team-resume`、`/team-build-codemap`、`/team-explore` 等斜杠命令。
 
 ---
 
 ## 三、按需精简安装（最小闭环）
 
 若只需先启用「建认知 + 快捷修 Bug + 最小交付闭环」，只复制以下子集即可：
-- 命令：`team-build-codemap`、`team-fix`、`team-propose`、`team-apply`、`team-verify`、`team-archive`
+- 核心命令：`team-build-codemap`、`team-fix`、`team-propose`、`team-apply`、`team-verify`、`team-archive`
+- 可选便捷入口：`team`（智能总入口，自动探测与路由）、`team-resume`（只读现场扫描与断点续跑）
 - 护栏：`guard-spec`、`guard-build`、`guard-verify`
 
 ---
@@ -148,7 +155,7 @@ cp -R <repo>/openspec/templates/. openspec/templates/
 | **Cursor** | `.cursor/rules/*.mdc`、`.cursorrules` | 写入独立 `.cursor/rules/team-workflow.mdc`，多文件并存 | 保留既有规则；旧 `.cursorrules` 建议迁为独立 `.mdc` |
 | **Antigravity** | `GEMINI.md`、`AGENTS.md`、`.agents/rules/*.md` | `.agents/rules/team-workflow.md` 独立共存；入口文件自动 Sidecar 防覆盖 | 仅向原 `GEMINI.md`/`AGENTS.md` 末尾追加精简索引与兼容声明 |
 | **OpenAI Codex** | `AGENTS.md`、`.codex/config.toml` | 均自动 Sidecar 防覆盖（`*.openspec-superpower-team.*`） | 追加声明到原 `AGENTS.md`，按需合并 `project_doc_fallback_filenames` |
-| **OpenSpec** | `openspec/project.md` | 自动另存为 `openspec/project.template.md` | 在原 `project.md` 中登记既有规范路径与 `CODEMAP.md` 索引 |
+| **OpenSpec** | `openspec/project.md`、`openspec/config.yaml` | 分别自动另存为 `openspec/project.template.md`、`openspec/config.template.yaml` | 在 `project.md` 登记既有规范路径与 `CODEMAP.md` 索引；可直接在 [`openspec/config.yaml`](openspec/config.yaml) 的 `project_conventions.verify_commands` 中声明项目既有 lint / typecheck / build / test 命令，并按需调整 `mode` 与 `review_level` |
 
 ### 3. 追加到既有入口文件的「兼容声明」模板
 
@@ -157,9 +164,9 @@ cp -R <repo>/openspec/templates/. openspec/templates/
 ```markdown
 ## AI 交付工作流兼容声明（openspec-superpower-team）
 
-- 本项目已启用 `/team-*`（Codex 为 `$team-*`）工作流与护栏规则，作为研发过程补充。
+- 本项目已启用 `/team`、`/team-*`（Codex 为 `$team`、`$team-*`）工作流与护栏规则，作为研发过程补充。
 - **规范优先级**：当工作流通用模板与本项目既有开发规范（见本文上方条款、`CONTRIBUTING.md`、`docs/` 规范及 Linter/CI 配置）冲突时，**编码风格、目录架构、命名、安全与业务红线一律以本项目既有规范为准**。
-- **门禁复用**：`/team-verify` 与 `/team-review` 必须直接复用本项目既有的 lint / typecheck / test / check 命令。
+- **门禁复用**：`/team-verify`、`/team-review` 与 `/team-fix` 必须直接复用本项目既有的 lint / typecheck / test / check 命令（可在 `openspec/config.yaml` 中统一声明）。
 ```
 
 ### 4. 零侵入接入模式（不向业务仓库提交任何 AI 配置文件）

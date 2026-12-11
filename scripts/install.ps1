@@ -5,7 +5,7 @@
 .DESCRIPTION
   支持 4 平台：claude, cursor, codex, antigravity, all
   支持 2 作用域：project（项目级）, global（全局级）
-  对已有 AGENTS.md / GEMINI.md / .codex/config.toml / .codex/README.md / openspec/project.md 内置 Sidecar 防覆盖保护。
+  对已有 AGENTS.md / GEMINI.md / .codex/config.toml / .codex/README.md / openspec/project.md / openspec/config.yaml 内置 Sidecar 防覆盖保护。
 
 .EXAMPLE
   .\scripts\install.ps1 -Platform all -Scope project -Target "D:\projects\my-app"
@@ -170,6 +170,10 @@ if ($Scope -eq "project" -and -not $NoOpenSpec) {
     (Join-Path $RepoRoot "openspec\project.md") `
     (Join-Path $Target "openspec\project.md") `
     (Join-Path $Target "openspec\project.template.md")
+  Copy-IfMissingOrSidecar `
+    (Join-Path $RepoRoot "openspec\config.yaml") `
+    (Join-Path $Target "openspec\config.yaml") `
+    (Join-Path $Target "openspec\config.template.yaml")
   Write-Host "  + 已安装 openspec\templates"
 }
 
