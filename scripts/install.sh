@@ -169,8 +169,9 @@ install_openspec() {
   if [[ "$WITH_OPENSPEC" != "true" ]]; then
     return
   fi
-  mkdir -p "$TARGET_DIR/openspec/templates"
+  mkdir -p "$TARGET_DIR/openspec/templates" "$TARGET_DIR/openspec/scripts"
   cp -R "$REPO_ROOT/openspec/templates/." "$TARGET_DIR/openspec/templates/"
+  cp "$REPO_ROOT/scripts/build_dashboard.py" "$TARGET_DIR/openspec/scripts/build_dashboard.py"
   copy_if_missing_or_sidecar \
     "$REPO_ROOT/openspec/project.md" \
     "$TARGET_DIR/openspec/project.md" \
@@ -179,7 +180,7 @@ install_openspec() {
     "$REPO_ROOT/openspec/config.yaml" \
     "$TARGET_DIR/openspec/config.yaml" \
     "$TARGET_DIR/openspec/config.template.yaml"
-  echo "  + 已安装 $TARGET_DIR/openspec/templates/"
+  echo "  + 已安装 $TARGET_DIR/openspec/templates/ 与 openspec/scripts/build_dashboard.py"
 }
 
 case "$PLATFORM" in

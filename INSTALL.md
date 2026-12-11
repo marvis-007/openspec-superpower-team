@@ -132,7 +132,7 @@ cp -R <repo>/openspec/templates/. openspec/templates/
 
 若只需先启用「建认知 + 快捷修 Bug + 最小交付闭环」，只复制以下子集即可：
 - 核心命令：`team-build-codemap`、`team-fix`、`team-propose`、`team-apply`、`team-verify`、`team-archive`
-- 可选便捷入口：`team`（智能总入口，自动探测与路由）、`team-resume`（只读现场扫描与断点续跑）
+- 可选便捷入口：`team`（智能总入口，自动探测与路由）、`team-resume`（只读现场扫描与断点续跑）、`team-dashboard`（零依赖离线进度白板，需同步复制 `scripts/build_dashboard.py` 至 `openspec/scripts/build_dashboard.py`）
 - 护栏：`guard-spec`、`guard-build`、`guard-verify`
 
 ---
@@ -181,6 +181,7 @@ cp -R <repo>/openspec/templates/. openspec/templates/
    .zread/
    openspec/
    ```
+   > 若已在项目内提交 `openspec/` 规格目录，仅不想提交本地生成的进度白板，在 `.gitignore` 或 `.git/info/exclude` 中加入 `openspec/dashboard.html` 即可。
 
 ---
 

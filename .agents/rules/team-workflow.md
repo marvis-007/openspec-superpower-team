@@ -10,6 +10,7 @@ trigger: always_on
 
 - **智能总入口 `/team`**：自动探测仓库状态、`openspec/config.yaml` 与用户意图，智能路由至 `/team-build-codemap`、`/team-resume`、`/team-fix`、`/team-explore` 或 `/team-propose`（不知道敲哪个命令时首选）。
 - **一键断点续跑 `/team-resume`**：零依赖只读扫描 git 状态、`CODEMAP.md` 与 `openspec/changes/` 进度，还原断点、未完成任务与下一步推荐命令。
+- **离线进度白板 `/team-dashboard`**：零依赖生成单文件大白话 HTML 白板（`openspec/dashboard.html`），一眼看清卡点、需求进度与下一步指令，**对业务源码严格只读**。
 - **Phase 0 `/team-build-codemap`**：建立/刷新项目 Wiki（`zread` 安全确认或纯本地零上传兜底）与代码地图（`CODEMAP.md` + `docs/code-map/<module>.md`），**对业务源码严格只读**。
 - **Phase 1 `/team-explore`**：澄清需求边界、先查代码地图再核实实时源码、输出方案权衡，不改代码。
 - **Phase 2 `/team-propose`**：加载 `guard-spec`，输出 `openspec/changes/<id>/`（`standard` 模式输出全套提案，`fast` 模式输出精简 `brief.md` + `tasks.md`）并停止等待评审。
@@ -43,6 +44,7 @@ trigger: always_on
 
 - `team`：可选 `--mode fast|standard`、`--review light|standard|strict`、`--dry-run` 及需求或报错描述（无参数时自动探测仓库状态）。
 - `team-resume`：可选 `[<change-id>]`、`--dry-run`、`--auto`。
+- `team-dashboard`：可选 `--open`、`--demo`、`--theme light|dark`、`--output <path>`。
 - `team-build-codemap`：可选 `--scope <module>`、`--mode local|zread|auto`、`--refresh`。
 - `team-fix`：支持 `--dry-run` 及报错堆栈、日志或复现步骤描述。
 - `team-explore`：支持自由需求描述或 `<change-id>`。

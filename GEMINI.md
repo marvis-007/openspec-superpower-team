@@ -5,14 +5,15 @@
 ## 装载说明
 
 - **常驻规则**：[`.agents/rules/team-workflow.md`](.agents/rules/team-workflow.md)（`trigger: always_on`）与 [`AGENTS.md`](AGENTS.md)
-- **按需技能与斜杠命令**：[`.agents/skills/`](.agents/skills/)（12 个 `/team*` 工作流命令 + 6 个 `guard-*` 工程护栏，共 18 个标准 Skill）
+- **按需技能与斜杠命令**：[`.agents/skills/`](.agents/skills/)（13 个 `/team*` 工作流命令 + 6 个 `guard-*` 工程护栏，共 19 个标准 Skill）
 - **可选轻量配置**：[`openspec/config.yaml`](openspec/config.yaml)（可选配置 `mode: standard|fast`、`review_level: light|standard|strict` 与 `verify_commands`，不配置默认 `standard`）
 - **跨项目全局目录**：`~/.gemini/config/skills/` 与 `~/.gemini/config/rules/`（详见 [`INSTALL.md`](INSTALL.md)）
 
-## `/team*` 工作流快捷入口（智能总入口 + 断点续跑 + Phase 0 ~ Phase 8 + 一键修 Bug）
+## `/team*` 工作流快捷入口（智能总入口 + 断点续跑 + 进度白板 + Phase 0 ~ Phase 8 + 一键修 Bug）
 
 - **智能总入口（不知道敲哪个时首选）**：`/team [--mode fast|standard] [--review light|standard|strict] [--dry-run] [<需求或报错描述>]`
 - **一键断点续跑（只读扫描并恢复进度）**：`/team-resume [<change-id>] [--dry-run] [--auto]`
+- **零依赖进度白板（单文件离线 HTML，只读）**：`/team-dashboard [--open] [--demo] [--theme light|dark]`
 - **快捷修 Bug（日常排障首选）**：`/team-fix [--dry-run] <报错日志或复现步骤>`
 - **Phase 0（项目建认知，对业务源码只读）**：`/team-build-codemap [--scope <module>] [--mode local|zread|auto] [--refresh]`
 - **Phase 1（需求探索与方案对比，只读）**：`/team-explore <问题或想法>`

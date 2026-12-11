@@ -8,7 +8,7 @@
 
 ## 9 阶段工作流命令路由
 
-全部 18 个标准 Skill（12 个 `/team*` 工作流命令 + 6 个 `guard-*` 独立工程护栏）位于 [`.agents/skills/`](.agents/skills/)：
+全部 19 个标准 Skill（13 个 `/team*` 工作流命令 + 6 个 `guard-*` 独立工程护栏）位于 [`.agents/skills/`](.agents/skills/)：
 - **Google Antigravity（反重力）**：通过 `/team`、`/team-*` 斜杠命令或自然语言调用
 - **OpenAI Codex（v0.117+ / App）**：通过 `$team`、`$team-*`、`/skills` 选择器或自然语言调用（旧版 CLI 见 [`.codex/prompts/`](.codex/prompts/)）
 
@@ -16,6 +16,7 @@
 |------|--------------|------|----------------|
 | **智能总入口** | `team` | [SKILL.md](.agents/skills/team/SKILL.md) | 自动探测仓库状态、配置与意图，路由至 `/team-build-codemap`、`/team-resume`、`/team-fix`、`/team-explore` 或 `/team-propose` |
 | **断点续跑** | `team-resume` | [SKILL.md](.agents/skills/team-resume/SKILL.md) | 零依赖只读扫描 git 状态、`CODEMAP.md` 与 `openspec/changes/` 进度，还原断点与下一步命令 |
+| **进度白板** | `team-dashboard` | [SKILL.md](.agents/skills/team-dashboard/SKILL.md) | 零依赖生成单文件离线大白话 HTML 进度白板（`openspec/dashboard.html`）；**对业务源码严格只读** |
 | **Phase 0** | `team-build-codemap` | [SKILL.md](.agents/skills/team-build-codemap/SKILL.md) | 建立/刷新项目认知（`zread` 安全闸门或纯本地零上传兜底 + 六步法 `CODEMAP.md` + `docs/code-map/<module>.md`）；**对业务源码严格只读** |
 | **Phase 1** | `team-explore` | [SKILL.md](.agents/skills/team-explore/SKILL.md) | 需求澄清与多方案权衡（先查代码地图再核实实时源码）；不写代码、不改文件 |
 | **Phase 2** | `team-propose` | [SKILL.md](.agents/skills/team-propose/SKILL.md) | 配合 `guard-spec` 输出 `openspec/changes/<id>/` 全套提案（`fast` 模式使用精简 `brief.md`）并停止等待评审 |

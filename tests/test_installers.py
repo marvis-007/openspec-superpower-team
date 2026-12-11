@@ -41,6 +41,7 @@ def assert_fresh_install(target: Path) -> None:
         ".agents/rules/team-workflow.md",
         ".agents/skills/team/SKILL.md",
         ".agents/skills/team-resume/SKILL.md",
+        ".agents/skills/team-dashboard/SKILL.md",
         ".agents/skills/team-build-codemap/SKILL.md",
         ".agents/skills/team-fix/SKILL.md",
         ".agents/skills/guard-spec/SKILL.md",
@@ -48,28 +49,34 @@ def assert_fresh_install(target: Path) -> None:
         ".codex/README.md",
         ".codex/prompts/team.md",
         ".codex/prompts/team-resume.md",
+        ".codex/prompts/team-dashboard.md",
         ".codex/prompts/team-build-codemap.md",
         ".codex/prompts/team-fix.md",
         ".claude/rules/team-workflow.md",
         ".claude/commands/team.md",
         ".claude/commands/team-resume.md",
+        ".claude/commands/team-dashboard.md",
         ".claude/commands/team-build-codemap.md",
         ".claude/commands/team-fix.md",
         ".claude/skills/team/SKILL.md",
         ".claude/skills/team-resume/SKILL.md",
+        ".claude/skills/team-dashboard/SKILL.md",
         ".claude/skills/team-build-codemap/SKILL.md",
         ".claude/skills/team-fix/SKILL.md",
         ".cursor/rules/team-workflow.mdc",
         ".cursor/commands/team.md",
         ".cursor/commands/team-resume.md",
+        ".cursor/commands/team-dashboard.md",
         ".cursor/commands/team-build-codemap.md",
         ".cursor/commands/team-fix.md",
         ".cursor/skills/team/SKILL.md",
         ".cursor/skills/team-resume/SKILL.md",
+        ".cursor/skills/team-dashboard/SKILL.md",
         ".cursor/skills/team-build-codemap/SKILL.md",
         ".cursor/skills/team-fix/SKILL.md",
         "openspec/project.md",
         "openspec/config.yaml",
+        "openspec/scripts/build_dashboard.py",
         "openspec/templates/brief.md",
         "openspec/templates/proposal.md",
     ]
@@ -140,6 +147,51 @@ def run_sh_installer(bash_exe: str, target: Path) -> None:
     )
 
 
+def test_dashboard_generator(installed_root: Path) -> None:
+    script = installed_root / "openspec/scripts/build_dashboard.py"
+    if not script.is_file():
+        raise AssertionError("Installed build_dashboard.py missing")
+
+    # 1. Demo mode
+    demo_out = installed_root / "openspec/demo-dashboard.html"
+    subprocess.run(
+        [sys.executable, str(script), "--demo", "--output", str(demo_out)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    demo_html = demo_out.read_text(encoding="utf-8")
+    if "http://" in demo_html or "https://" in demo_html:
+        raise AssertionError("Generated demo dashboard contains external URL")
+    if "退款流程改造" not in demo_html:
+        raise AssertionError("Generated demo dashboard missing sample Chinese content")
+
+    # 2. Real project with active blocked change + tasks
+    change_dir = installed_root / "openspec/changes/sample-refund"
+    change_dir.mkdir(parents=True, exist_ok=True)
+    (change_dir / "proposal.md").write_text(
+        "# 退款防重改造\n\n| OQ-1 | 🔴 硬阻塞 | 部分退款防重编号口径待定 | A/B | 待确认 |\n",
+        encoding="utf-8",
+    )
+    (change_dir / "tasks.md").write_text(
+        "- [x] 补齐状态机单测\n- [ ] 实现部分退款防重逻辑\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(script), "--root", str(installed_root)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    real_out = installed_root / "openspec/dashboard.html"
+    if not real_out.is_file():
+        raise AssertionError("Expected openspec/dashboard.html to be generated")
+    real_html = real_out.read_text(encoding="utf-8")
+    for expected_token in ("退款防重改造", "部分退款防重编号口径待定", "补齐状态机单测"):
+        if expected_token not in real_html:
+            raise AssertionError(f"Generated real dashboard missing {expected_token!r}")
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -154,12 +206,13 @@ def main() -> int:
             assert_fresh_install(ps_fresh)
             # Idempotent re-run
             run_ps_installer(ps_fresh)
+            test_dashboard_generator(ps_fresh)
 
             ps_existing = tmp_root / "ps-existing"
             custom = seed_existing_project(ps_existing)
             run_ps_installer(ps_existing)
             assert_no_clobber(ps_existing, custom)
-            print("[PASS] scripts/install.ps1 (fresh + idempotent + no-clobber sidecar)")
+            print("[PASS] scripts/install.ps1 (fresh + idempotent + no-clobber sidecar + dashboard)")
             ran += 1
 
         bash_exe = find_git_bash()
@@ -169,12 +222,13 @@ def main() -> int:
             assert_fresh_install(sh_fresh)
             # Idempotent re-run
             run_sh_installer(bash_exe, sh_fresh)
+            test_dashboard_generator(sh_fresh)
 
             sh_existing = tmp_root / "sh-existing"
             custom = seed_existing_project(sh_existing)
             run_sh_installer(bash_exe, sh_existing)
             assert_no_clobber(sh_existing, custom)
-            print("[PASS] scripts/install.sh (fresh + idempotent + no-clobber sidecar)")
+            print("[PASS] scripts/install.sh (fresh + idempotent + no-clobber sidecar + dashboard)")
             ran += 1
 
     if ran == 0:

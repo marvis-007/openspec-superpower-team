@@ -24,6 +24,7 @@
 ├── openspec/
 │   ├── project.md          # 本文件：项目认知基线与既有规范登记
 │   ├── config.yaml         # 轻量工作流配置（可选：mode / review_level / verify_commands）
+│   ├── dashboard.html      # 零依赖离线进度白板（由 /team-dashboard 按需生成，建议忽略不提交）
 │   ├── specs/              # 已归档生效的长期系统规格
 │   ├── changes/            # 进行中的变更提案
 │   └── archive/            # 已完成归档的历史变更
@@ -49,6 +50,7 @@
 
 - **智能总入口**：`/team <需求、问题或目标>` — 自动识别仓库认知状态与改动风险，按需路由至最合适阶段（支持 `standard` 与 `fast` 模式）
 - **一键断点续跑**：`/team-resume [change-id]` — 自动扫描当前 `openspec/changes/` 进度、未完成任务与验证证据，无缝续跑中断流程
+- **离线进度白板**：`/team-dashboard [--open] [--demo]` — 零依赖生成单文件大白话 HTML 进度白板，一眼看清卡点、需求进度与下一步指令
 
 0. `/team-build-codemap` — 建认知与代码地图（业务源码只读）
 1. `/team-explore` — 需求探索与方案权衡

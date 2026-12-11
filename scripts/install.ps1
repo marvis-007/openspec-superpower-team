@@ -166,6 +166,8 @@ switch ($Platform) {
 
 if ($Scope -eq "project" -and -not $NoOpenSpec) {
   Copy-Tree (Join-Path $RepoRoot "openspec\templates") (Join-Path $Target "openspec\templates")
+  New-Item -ItemType Directory -Path (Join-Path $Target "openspec\scripts") -Force | Out-Null
+  Copy-Item -Path (Join-Path $RepoRoot "scripts\build_dashboard.py") -Destination (Join-Path $Target "openspec\scripts\build_dashboard.py") -Force
   Copy-IfMissingOrSidecar `
     (Join-Path $RepoRoot "openspec\project.md") `
     (Join-Path $Target "openspec\project.md") `
@@ -174,7 +176,7 @@ if ($Scope -eq "project" -and -not $NoOpenSpec) {
     (Join-Path $RepoRoot "openspec\config.yaml") `
     (Join-Path $Target "openspec\config.yaml") `
     (Join-Path $Target "openspec\config.template.yaml")
-  Write-Host "  + 已安装 openspec\templates"
+  Write-Host "  + 已安装 openspec\templates 与 openspec\scripts\build_dashboard.py"
 }
 
 Write-Host ""

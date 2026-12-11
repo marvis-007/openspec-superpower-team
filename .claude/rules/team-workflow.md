@@ -6,6 +6,7 @@
 
 - `/team`（智能总入口）：自动探测仓库状态、配置与意图，路由至 `/team-build-codemap`、`/team-resume`、`/team-fix`、`/team-explore` 或 `/team-propose`（支持 `--mode` / `--review` / `--dry-run`）
 - `/team-resume`（断点续跑）：零依赖只读扫描 git 状态、`CODEMAP.md` 与 `openspec/changes/` 进度，还原断点与下一步命令（支持 `[<change-id>]` / `--dry-run` / `--auto`）
+- `/team-dashboard`（离线进度白板）：零依赖生成单文件大白话 HTML 白板（`openspec/dashboard.html`），只读看清卡点、进度与下一步指令（支持 `--open` / `--demo` / `--theme`）
 - `/team-build-codemap`（Phase 0）：通过 `zread` 安全闸门或纯本地零上传兜底，生成 `CODEMAP.md`、`docs/code-map/<module>.md` 与 `openspec/project.md`（对业务源码严格只读）
 - `/team-explore`（Phase 1）：澄清模糊需求、先查代码地图再核实实时源码、输出方案权衡（只读）
 - `/team-propose`（Phase 2）：配合 `guard-spec` 输出 `openspec/changes/<id>/` 提案并停步等待评审（支持 `--mode fast|standard`）

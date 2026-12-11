@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 COMMANDS = [
     "team",
     "team-resume",
+    "team-dashboard",
     "team-build-codemap",
     "team-fix",
     "team-explore",
@@ -47,7 +48,7 @@ GUARDS = [
     "guard-retro",
 ]
 
-STANDALONE_SKILLS = ["team", "team-resume", "team-build-codemap", "team-fix", *GUARDS]
+STANDALONE_SKILLS = ["team", "team-resume", "team-dashboard", "team-build-codemap", "team-fix", *GUARDS]
 
 
 class Checker:
@@ -153,8 +154,11 @@ def check_structure(c: Checker) -> None:
         "openspec/templates/design.md",
         "openspec/templates/tasks.md",
         "openspec/templates/spec-delta.md",
+        "scripts/build_dashboard.py",
         "scripts/install.sh",
         "scripts/install.ps1",
+        "docs/assets/team-dashboard-preview.png",
+        "docs/assets/team-dashboard-drawer.png",
         "tests/validate_repo.py",
         "tests/test_installers.py",
         "tests/run_tests.sh",
@@ -489,9 +493,36 @@ def check_specs_and_guardrails(c: Checker) -> None:
                 else:
                     c.fail(f"{rel} missing required keyword: {token}")
 
+    # 16. /team-dashboard guardrails & zero-CDN static generator check
+    dash_skill = REPO_ROOT / ".agents/skills/team-dashboard/SKILL.md"
+    if dash_skill.is_file():
+        dash_txt = dash_skill.read_text(encoding="utf-8")
+        for token in ["openspec/dashboard.html", "build_dashboard.py", "--demo", "严格只读", "零依赖"]:
+            if token in dash_txt:
+                c.ok(f"team-dashboard contains {token}")
+            else:
+                c.fail(f"team-dashboard missing required keyword: {token}")
+    else:
+        c.fail("Missing .agents/skills/team-dashboard/SKILL.md for guardrail check")
+
+    dash_script = REPO_ROOT / "scripts/build_dashboard.py"
+    if dash_script.is_file():
+        script_txt = dash_script.read_text(encoding="utf-8")
+        if "http://" in script_txt or "https://" in script_txt:
+            c.fail("scripts/build_dashboard.py must not reference external http(s) CDNs")
+        else:
+            c.ok("scripts/build_dashboard.py zero external CDN URLs OK")
+        try:
+            compile(script_txt, str(dash_script), "exec")
+            c.ok("scripts/build_dashboard.py Python syntax OK")
+        except SyntaxError as exc:
+            c.fail(f"scripts/build_dashboard.py syntax error: {exc}")
+    else:
+        c.fail("Missing scripts/build_dashboard.py")
+
 
 def check_links_and_hygiene(c: Checker) -> None:
-    link_re = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+    link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
     for md in sorted(REPO_ROOT.rglob("*.md")):
         if ".git" in md.parts:
             continue
